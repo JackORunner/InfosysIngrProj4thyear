@@ -67,6 +67,7 @@ jobs:
         run: |
           ACC=$(curl -s http://localhost:8000/model-info | jq '.accuracy')
           echo "accuracy=$ACC, поріг=$MIN_ACCURACY"
+          echo "::notice title=quality-gate::accuracy=$ACC min_accuracy=$MIN_ACCURACY"
           python -c "import sys; sys.exit(0 if $ACC >= $MIN_ACCURACY else 1)"
 
       - name: Logs on failure

@@ -131,6 +131,8 @@ jobs:
           python scripts/make_report.py --metrics metrics/ --model-metrics artifacts/metrics.json \
             --min-accuracy "$MIN_ACCURACY" --out metrics/report.md
           cat metrics/report.md >> "$GITHUB_STEP_SUMMARY"
+          # зведення метрик як анотація запуску (видно на сторінці run і через API)
+          echo "::notice title=summary::$(tr -d '\n' < metrics/summary.json)"
 
       - name: Upload report
         if: always()
