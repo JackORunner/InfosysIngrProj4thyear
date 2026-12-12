@@ -36,8 +36,8 @@ env:
   # PR: коротке навчання на частині даних; main: повне; ручний запуск: значення з форми
   EPOCHS: >-
     ${{ inputs.epochs
-        || (github.event_name == 'pull_request' && '2' || '10') }}
-  MAX_PER_CLASS: ${{ github.event_name == 'pull_request' && '1000' || '0' }}
+        || (github.event_name == 'pull_request' && '3' || '10') }}
+  MAX_PER_CLASS: ${{ github.event_name == 'pull_request' && '1500' || '0' }}
   MIN_ACCURACY: ${{ github.event_name == 'pull_request' && '70' || '85' }}
 
 jobs:
