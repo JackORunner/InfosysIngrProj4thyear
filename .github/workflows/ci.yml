@@ -44,7 +44,7 @@ jobs:
       - name: Build image (коротке навчання для CI)
         run: |
           docker build -t "$IMAGE" \
-            --build-arg EPOCHS=3 --build-arg MAX_PER_CLASS=1000 \
+            --build-arg EPOCHS=5 --build-arg MAX_PER_CLASS=1500 \
             --build-arg MODEL_VERSION=${{ github.sha }} .
 
       - name: Run container
