@@ -1,0 +1,32 @@
+# Репозиторій здачі: лише код лаб, workflow і PDF звітів.
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+.pytest_cache/
+.ruff_cache/
+# Дані, моделі, артефакти навчання
+data/
+datasets/
+SpeechCommands/
+artifacts/
+*.pt
+*.pth
+*.onnx
+*.ckpt
+**/metrics/
+!**/samples/**
+# Звіти: у репозиторій потрапляє лише погоджений PDF
+*.docx
+~$*
+report.md
+outputs/
+screens/
+# IDE / ОС
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

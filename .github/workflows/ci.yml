@@ -1,0 +1,74 @@
+# ЛР №2: базовий CI. Workflow читаються лише з кореня репозиторію, тому файл тут,
+# а робоча папка задана через defaults.run.working-directory.
+name: ci-lab2
+
+on:
+  push:
+    branches: [main]
+    paths: ["lab2/**", ".github/workflows/ci.yml"]
+  pull_request:
+    paths: ["lab2/**", ".github/workflows/ci.yml"]
+  workflow_dispatch:
+    inputs:
+      min_accuracy:
+        description: "Поріг accuracy, % (для демонстрації впалого запуску)"
+        default: "80"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: lab2
+
+env:
+  IMAGE: kws-api:${{ github.sha }}
+  MIN_ACCURACY: ${{ inputs.min_accuracy || '80' }}
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint
+        run: |
+          pip install ruff==0.5.0
+          ruff check src/ scripts/
+
+      - name: Build image (коротке навчання для CI)
+        run: |
+          docker build -t "$IMAGE" \
+            --build-arg EPOCHS=3 --build-arg MAX_PER_CLASS=1000 \
+            --build-arg MODEL_VERSION=${{ github.sha }} .
+
+      - name: Run container
+        run: |
+          docker run -d --name kws -p 8000:8000 "$IMAGE"
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8000/health && exit 0
+            sleep 2
+          done
+          echo "сервіс не відповів на /health" && exit 1
+
+      - name: Smoke test
+        run: |
+          curl -sf http://localhost:8000/model-info | jq .
+          for f in samples/*.wav; do
+            curl -sf -X POST -F "file=@$f" http://localhost:8000/predict | jq -c .
+          done
+
+      - name: Quality gate (accuracy)
+        run: |
+          ACC=$(curl -s http://localhost:8000/model-info | jq '.accuracy')
+          echo "accuracy=$ACC, поріг=$MIN_ACCURACY"
+          python -c "import sys; sys.exit(0 if $ACC >= $MIN_ACCURACY else 1)"
+
+      - name: Logs on failure
+        if: failure()
+        run: docker logs kws || true
