@@ -34,4 +34,4 @@ docker run -d --name kws -p 8000:8000 kws-api:local
 Датасет: Speech Commands (Warden, 2018), ліцензія CC BY 4.0. У git його немає: завантажує `src/data.py`.
 Зразки в `samples/` узято з тестової частини датасету.
 
-Pull request перевіряється скороченим навчанням (3 епохи, 1500 записів на клас, поріг accuracy 70%).
+Pull request перевіряється скороченим навчанням (5 епох на всіх даних, поріг accuracy 70%).
